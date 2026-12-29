@@ -327,6 +327,30 @@ test('管理员管理账号，操作员与只读账号的接口权限矩阵严�
     res = await request('/api/users', { cookie: viewer });
     expect(res.status).toBe(403);
     expect(res.body.message).toBe('仅管理员可操作此功能');
+
+    res = await request('/api/auth/password', { method: 'POST', cookie: viewer,
+      body: { currentPassword: 'View-Pass-2026', newPassword: 'View-New-2026' } });
+    expect(res.status).toBe(403);
+    expect(res.body).toEqual({ error: 'forbidden', message: '只读账号不允许自行修改密码，请联系管理员处理' });
+    res = await request('/api/auth/login', { method: 'POST',
+      body: { username: 'view1', password: 'View-Pass-2026' } });
+    expect(res.status).toBe(200);
+    res = await request('/api/auth/login', { method: 'POST',
+      body: { username: 'view1', password: 'View-New-2026' } });
+    expect(res.status).toBe(401);
+
+    res = await request('/api/auth/password', { method: 'POST', cookie: operator,
+      body: { currentPassword: 'Op-Pass-2026', newPassword: 'Op-New-Pass-2026' } });
+    expect(res.status).toBe(200);
+    res = await request('/api/auth/login', { method: 'POST',
+      body: { username: 'op1', password: 'Op-New-Pass-2026' } });
+    expect(res.status).toBe(200);
+    res = await request('/api/auth/password', { method: 'POST', cookie: admin,
+      body: { currentPassword: 'Boss-Pass-2026', newPassword: 'Boss-New-Pass-2026' } });
+    expect(res.status).toBe(200);
+    res = await request('/api/auth/login', { method: 'POST',
+      body: { username: 'boss', password: 'Boss-New-Pass-2026' } });
+    expect(res.status).toBe(200);
   } finally { await close(); }
 }, 60000);
 

@@ -4,7 +4,7 @@ import { clampNum, esc, fmtCny } from '../format.js';
 import { icon, spinner } from '../icons.js';
 import { currentSite, hasGrant, canManageMembers, canOperate, canVisit, canManageProviders, workspaceReady, PAGE_TITLES, state } from '../store.js';
 import type { ModalState, PageKey } from '../types.js';
-import { accountArea, permissionCard, renderAccount, renderAuth, renderPassword } from '../view-auth.js';
+import { accountArea, permissionCard, renderAccount, renderAuth, renderPassword, renderPasswordBlocked } from '../view-auth.js';
 import { renderBudget } from '../view-budget.js';
 import { renderDetailDrawer, renderGridPreview } from '../view-detail.js';
 import { renderExports, renderReceipt } from '../view-exports.js';
@@ -356,10 +356,11 @@ export function render(options: RenderOptions = {}): void {
     lastModalSig = '';
     if (forced) {
       if (app.querySelector('.forced-password')) return;
+      const blocked = state.auth?.user?.role === 'viewer';
       document.title = '修改密码 · ' + BRAND_NAME;
-      app.innerHTML = renderPassword(true);
+      app.innerHTML = blocked ? renderPasswordBlocked() : renderPassword(true);
       app.querySelector('.account-dialog')?.classList.add('forced-password');
-      app.querySelector<HTMLInputElement>('input')?.focus();
+      if (!blocked) app.querySelector<HTMLInputElement>('input')?.focus();
     } else if (!state.auth?.authRequired || !app.querySelector('.auth-form')) {
       app.innerHTML = renderAuth() + modalHtml();
       if (state.modal?.kind === 'connection') focusByKey('api-base');

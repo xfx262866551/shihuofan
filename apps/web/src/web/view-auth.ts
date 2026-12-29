@@ -62,8 +62,10 @@ export function accountArea(mobile = false): string {
   const name = esc(user.displayName || user.username);
   const identity = `<b title="${name}">${name}</b>${rolePill(user.role)}`;
   if (mobile) return `<button class="account-trigger" data-focus-key="account-trigger" data-action="account" aria-label="当前账号，${name}">${identity}${icon('chevron-down')}</button>`;
+  const changePassword = user.role === 'viewer' ? ''
+    : `<button class="btn btn-ghost btn-sm" data-action="password" data-focus-key="password-dialog">${icon('key')}修改密码</button>`;
   return `<div class="account-area"><div class="account-name">${icon('member')}${identity}</div>
-    <div class="account-actions"><button class="btn btn-ghost btn-sm" data-action="password" data-focus-key="password-dialog">${icon('key')}修改密码</button>${signOut}</div></div>`;
+    <div class="account-actions">${changePassword}${signOut}</div></div>`;
 }
 
 export function accountDialog(title: string, body: string, forced = false): string {
@@ -83,6 +85,12 @@ export const renderPassword = (forced = false) => accountDialog('修改密码', 
     <div class="modal-actions">${forced ? signOut : '<button type="button" class="btn btn-ghost" data-action="close-modal">取消</button>'}
       <button type="submit" class="btn btn-primary">保存新密码</button></div>
   </form>`, forced);
+
+export const renderPasswordBlocked = () => accountDialog('修改密码', `
+  <div class="modal-body">
+    <p class="modal-desc">只读账号不允许自行修改密码，请联系管理员处理。</p>
+    <div class="modal-actions">${signOut}</div>
+  </div>`, true);
 
 export const permissionCard = () => `<section class="card empty-card">
   <div class="empty-icon">${icon('lock')}</div><h2>当前账号没有访问权限</h2>

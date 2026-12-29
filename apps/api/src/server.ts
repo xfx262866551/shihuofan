@@ -1004,6 +1004,7 @@ export function createApi(store: Database, assets: ApiAssets = new GeneratedAsse
       }
       if (path === '/api/auth/password' && method === 'POST') {
         if (!current) throw new AuthError(401, 'unauthorized', '请先登录工作室账号');
+        if (current.role === 'viewer') throw new AuthError(403, 'forbidden', '只读账号不允许自行修改密码，请联系管理员处理');
         const input = await body(req, ['currentPassword', 'newPassword']);
         const ip = clientIp(req);
         let updated: AuthUserView;
