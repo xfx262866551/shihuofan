@@ -1,0 +1,33 @@
+/* Snapshot only the moving panel separately. The backdrop fades with the root.
+   Keep navigation fixed and let long pages crossfade without resizing them. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-motion="drawer"] .drawer { view-transition-name: detail }
+  :root[data-motion="modal"] .modal { view-transition-name: dialog }
+
+  ::view-transition { pointer-events: none }
+  ::view-transition-group(*) { animation-duration: 180ms }
+  ::view-transition-old(root) { animation: fadeIn 180ms linear reverse both }
+  ::view-transition-new(root) { animation: fadeIn 180ms linear both }
+  :root[data-motion="login"]::view-transition-new(root) { animation: workspaceIn 220ms var(--ease) both }
+  ::view-transition-new(detail) { animation: drawerIn 200ms var(--ease) both }
+  ::view-transition-old(detail) { animation: drawerIn 150ms ease-in reverse both }
+  ::view-transition-new(dialog) { animation: modalIn var(--motion) both }
+  ::view-transition-old(dialog) { animation: modalIn 130ms ease-in reverse both }
+  @media (max-width: 540px) {
+    ::view-transition-new(detail), ::view-transition-old(detail) { animation-name: sheetUp }
+  }
+  /* Browsers without snapshot support retain the ordinary CSS entrances. */
+  .page.is-enter { animation: workspaceIn var(--motion) }
+  .page.is-enter, .is-enter :is(.drawer, .modal, .drawer-overlay, .modal-overlay) {
+    animation-delay: var(--elapsed);
+  }
+}
+
+@keyframes workspaceIn {
+  from { opacity: 0; transform: translateY(10px) }
+  to { opacity: 1; transform: none }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important }
+}

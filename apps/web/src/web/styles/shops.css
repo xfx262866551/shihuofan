@@ -1,0 +1,108 @@
+/* Site selection and shop distribution */
+.site-switch { position: relative; display: flex; align-items: center; min-width: 0; flex-shrink: 0 }
+.sidebar .site-switch { margin: 14px 4px 0 }
+.site-switch select {
+  appearance: none; width: 100%; height: 40px; cursor: pointer; padding: 0 32px 0 38px;
+  background: rgba(96,165,250,.1); color: #f1f5f9; border: 1px solid rgba(147,197,253,.28);
+  border-radius: var(--radius-md); font-size: 14px; font-weight: 600; color-scheme: dark;
+}
+.site-switch option { background: var(--rail-bg); color: white }
+.site-switch select:hover { background: var(--rail-hover); border-color: #93c5fd }
+.site-switch select:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px }
+.site-switch .icon { position: absolute; pointer-events: none; width: 16px; color: #93c5fd }
+.site-switch .icon:first-child { left: 12px }
+.site-switch .icon:last-child { right: 10px }
+.mobile-head .site-switch { width: 142px; margin-right: auto }
+.mobile-settings { display: grid; gap: 10px }
+.mobile-settings .btn { min-height: 44px; justify-content: flex-start }
+.mobile-settings [aria-current] { color: var(--brand); background: var(--brand-50) }
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,310px),1fr)); gap: 16px }
+.shop-card { padding: 20px; display: flex; flex-direction: column; gap: 14px; overflow-wrap: anywhere }
+.shop-title { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: start; gap: 12px }
+.shop-title h2 { font-size: 16px; margin-bottom: 4px }
+.shop-icon { display: grid; place-items: center; width: 42px; height: 42px; color: var(--brand); background: var(--brand-50); border-radius: 12px }
+.shop-type, .shop-pill {
+  display: inline-flex; max-width: 100%; align-items: center; gap: 5px; padding: 3px 9px;
+  border-radius: 20px; font-size: 12px; background: var(--bg-subtle); color: var(--ink-600); overflow-wrap: anywhere;
+}
+.shop-pill { color: var(--brand-700); background: var(--brand-50); margin: 5px 0; vertical-align: middle }
+.shop-pill .icon, .shop-auth .icon { width: 15px; height: 15px; flex: none }
+.shop-auth, .shop-notes { color: var(--ink-600); font-size: 13px }
+.shop-auth, .shop-actions, .pack-toolbar, .shop-history li { display: flex; align-items: center; flex-wrap: wrap; gap: 8px }
+.shop-actions { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); justify-content: flex-end }
+.pack-toolbar { justify-content: space-between; gap: 12px }
+.pack-product, .pack-receipt, .work-dialog, .shop-target { overflow-wrap: anywhere }
+.shop-filter, .shop-target select {
+  width: 100%; min-width: 0; max-width: 100%; height: 42px; padding: 0 12px; border-radius: var(--radius-md);
+  background: white; color: var(--ink-800); border: 1px solid var(--line-strong); cursor: pointer; font-size: 14px;
+}
+.shop-filter { width: 218px }
+.shop-filter.fee-tier { width: 140px }
+.site-compliance {
+  display: flex; align-items: baseline; gap: 4px 16px; flex-wrap: wrap; padding: 12px 16px;
+  color: var(--ink-600); background: var(--brand-50); border: 1px solid var(--brand-line);
+  font-size: 13px; line-height: 1.65; border-radius: var(--radius-md); overflow-wrap: anywhere;
+}
+.site-compliance strong { display: inline-flex; align-items: center; gap: 6px; color: var(--brand-700); font-weight: 600 }
+.site-compliance .icon { width: 16px; height: 16px; align-self: center }
+.site-compliance span { flex: 1 1 320px; min-width: 0 }
+.shop-target .site-compliance { margin-top: 12px }
+.shop-target .field-hint { margin-top: 6px }
+.shop-result {
+  margin-top: 14px; padding: 14px 16px; border: 1px solid var(--brand-line); border-left: 4px solid var(--brand);
+  border-radius: var(--radius-md); background: var(--brand-50);
+}
+.shop-result h4 { color: var(--brand-700); font-size: 14px; margin-bottom: 8px }
+.shop-result .profit-figures b { font-size: clamp(21px, 5vw, 26px); white-space: normal }
+.shop-warning .btn { margin-top: 8px }
+.shop-history { list-style: none; padding: 0; margin-top: 10px }
+.shop-history li { font-size: 13px; padding: 9px 0; border-top: 1px solid var(--line) }
+.shop-history b { margin-left: auto }
+.shop-warning {
+  background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-line);
+  border-radius: var(--radius-md); margin-top: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.65;
+}
+.shop-warning .icon { margin-right: 6px; vertical-align: middle }
+.shop-conflict-info {
+  margin-block: 10px; white-space: pre-line; overflow-wrap: anywhere;
+  color: var(--ink-700); font-size: 13px; user-select: text;
+}
+.shop-warning label { display: flex; align-items: flex-start; gap: 8px; margin-top: 8px; cursor: pointer; font-weight: 600 }
+.shop-warning input { flex: none; width: 18px; height: 18px; margin: 3px 0; accent-color: var(--brand) }
+.target-link { color: var(--brand); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+@media (min-width: 1024px) and (max-height: 840px) {
+  .sidebar, .sidebar:has(.account-area) { padding-block: 12px }
+  .sidebar .site-switch { margin-top: 8px }
+  .sidebar .side-section-label, .sidebar:has(.account-area) .side-section-label { margin-block: 12px 5px }
+  .sidebar .side-link, .sidebar:has(.account-area) .side-link { padding-block: 7px }
+  .sidebar .side-foot { padding-top: 8px }
+}
+@media (max-width: 640px) {
+  .pack-toolbar { display: grid; grid-template-columns: minmax(0,1fr) }
+  [data-page="fees"] .page-head-actions { position: static; flex-wrap: wrap; margin-top: 12px }
+  .shop-filter.fee-tier { flex: 1 1 110px; width: auto }
+  .manual-fx { gap: 12px 8px }
+  .manual-fx .field:first-child { width: 100% }
+  .manual-fx .field:nth-child(2) { flex: 1 1 156px }
+  .manual-fx :is(.fee-input, .btn) { height: 44px }
+  .manual-fx .fee-input { font-size: 16px }
+  .fx-equation { gap: 5px }
+  .fx-equation input { flex: 1; width: 0; padding-inline: 5px }
+  .shop-filter, .shop-target select { width: 100%; height: 44px; font-size: 16px }
+  .mobile-head { gap: 6px; padding-inline: 12px }
+  .mobile-head .brand { font-size: 14px; gap: 6px }
+  .mobile-head .site-switch .icon:first-child { display: none }
+  .mobile-head .site-switch { width: 119px }
+  .mobile-head .site-switch select { padding-inline: 10px 26px; font-size: 13px }
+  .mobile-head .account-trigger { min-width: 0 }
+  .mobile-head .account-trigger b { max-width: 15vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  .mobile-head .brand, .mobile-head .icon-btn { flex-shrink: 0 }
+  .shop-card { padding: 16px }
+}
+@media (max-width: 460px) {
+  .mobile-head .account-trigger .role-pill { display: none }
+  .mobile-head .account-trigger { gap: 3px }
+}
+@media (max-width: 359px) {
+  .mobile-head .brand b { display: none }
+}

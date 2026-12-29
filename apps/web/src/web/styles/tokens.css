@@ -1,0 +1,122 @@
+/* 青瓷与靛蓝 · 选品工作台 */
+:root {
+  /* Porcelain lightbox canvas & pure gallery surfaces */
+  --bg: #f2f5f8;
+  --bg-subtle: #f7f9fc;
+  --surface: #ffffff;
+  --rail-bg: #0c1626;
+  --rail-bg-deep: #09111e;
+  --rail-line: rgba(255, 255, 255, 0.085);
+  --rail-hover: rgba(255, 255, 255, 0.065);
+  --rail-active: rgba(59, 130, 246, 0.22);
+  --rail-ink: #f1f5f9;
+  --rail-muted: #94a3b8;
+
+  /* Architectural ink scale */
+  --ink-900: #0f172a;
+  --ink-800: #1e293b;
+  --ink-700: #334155;
+  --ink-600: #475569;
+  --ink-500: #64748b;
+  --ink-400: #94a3b8;
+  --ink-300: #cbd5e1;
+
+  /* Crisp hairlines */
+  --line: #e2e8f0;
+  --line-strong: #cbd5e1;
+
+  /* Cobalt Meridian primary */
+  --brand: #1d4ed8;
+  --brand-600: #1d4ed8;
+  --brand-700: #1e40af;
+  --brand-50: #eff6ff;
+  --brand-line: #bfdbfe;
+
+  /* Celadon Jade strictly for positive profit & verified pass */
+  --profit: #0d7a5f;
+  --profit-bg: #ecfdf5;
+  --profit-line: #a7f3d0;
+  --ok: #0d7a5f;
+  --ok-bg: #ecfdf5;
+  --ok-line: #a7f3d0;
+
+  /* Ochre warning & Cinnabar block/loss */
+  --warn: #b45309;
+  --warn-bg: #fffbeb;
+  --warn-line: #fde68a;
+  --danger: #c82832;
+  --danger-bg: #fef2f2;
+  --danger-line: #fecaca;
+  --neutral: #475569;
+  --neutral-bg: #f1f5f9;
+
+  /* Architectural geometry & quiet elevation */
+  --radius-sm: 6px;
+  --radius-md: 9px;
+  --radius-lg: 12px;
+  --pad: clamp(16px, 2vw, 24px);
+  --shadow-xs: 0 1px 2px rgba(12, 22, 38, 0.04);
+  --shadow-sm: 0 1px 2px rgba(12, 22, 38, 0.04), 0 6px 20px -10px rgba(12, 22, 38, 0.08);
+  --shadow-md: 0 6px 18px rgba(12, 22, 38, 0.08), 0 24px 56px -18px rgba(12, 22, 38, 0.22);
+  --sidebar-w: 236px;
+  --font-sans: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Inter", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", Consolas, var(--font-sans);
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --motion: 180ms var(--ease);
+}
+
+* { box-sizing: border-box; min-width: 0 }
+body {
+  margin: 0;
+  color: var(--ink-900);
+  background: var(--bg);
+  font: 14px/1.55 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  accent-color: var(--brand);
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+}
+body.has-drawer, body.has-modal { overflow: hidden }
+h1, h2, h3, h4, p, dl, dd, ol, ul { margin: 0 }
+h1, h2, h3, h4 { letter-spacing: -.022em; line-height: 1.3; font-weight: 700 }
+h1 { font-size: 26px }
+h2 { font-size: 18px }
+h3 { font-size: 15.5px }
+button, input, select, textarea { color: inherit; font: inherit; font-variant-numeric: tabular-nums }
+button, summary { border: none; background: none; padding: 0; cursor: pointer }
+button:disabled { cursor: not-allowed }
+button, summary, a, .input-wrap, .product-card, .choice-pills button {
+  transition: background-color var(--motion), color var(--motion), border-color var(--motion), box-shadow var(--motion), transform var(--motion);
+}
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px }
+a { color: var(--brand) }
+summary {
+  display: flex; align-items: center; gap: 8px; min-height: 46px;
+  list-style: none; font-weight: 600; font-size: 13px; color: var(--ink-700);
+}
+summary::-webkit-details-marker { display: none }
+summary:hover { color: var(--brand) }
+summary > svg:last-child { margin-left: auto; transition: transform var(--motion) }
+details[open] > summary > svg:last-child { transform: rotate(180deg) }
+details:not(.fee-panel) { border-top: 1px solid var(--line) }
+
+.dim, .text-muted, .is-muted { color: var(--ink-500) }
+.text-ok, .is-good, .is-ok { color: var(--ok) }
+.text-danger, .is-bad { color: var(--danger) }
+.is-warn { color: var(--warn) }
+.icon { width: 18px; height: 18px; flex: none; vertical-align: -.22em }
+.icon-btn, .toast-close {
+  display: inline-grid; flex: none; place-items: center;
+  width: 38px; height: 38px; border-radius: var(--radius-md); color: var(--ink-600);
+}
+.icon-btn:hover { background: var(--neutral-bg); color: var(--brand) }
+
+.brand-mark {
+  display: inline-grid; place-items: center; width: 36px; height: 36px;
+  border-radius: 10px;
+  background: var(--brand);
+  color: #fff; font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 4px 12px rgba(12,22,38,.28);
+}
+.brand-mark .icon { width: 25px; height: 25px }
+

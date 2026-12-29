@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Local temp, runtime data and evidence
+.tmp/
+data/
+
+# Environment files (the example stays tracked)
+.env
+.env.*
+!.env.example
+
+# Local database dumps and backups (schema migrations under packages/db/drizzle are tracked)
+*.sql.gz
+*.dump
+*.sql
+!packages/db/drizzle/*.sql
+!ops/setup-db-roles.sql
+backups/
+
+# Logs and archives
+*.log
+*.pid
+*.zip

@@ -1,0 +1,176 @@
+name: selection-vn
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    mem_limit: 384m
+    oom_score_adj: -300
+    logging: *default-logging
+    environment:
+      POSTGRES_DB: selection
+      POSTGRES_USER: selection
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?请在 .env 设置 POSTGRES_PASSWORD}"
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    mem_limit: 96m
+    oom_score_adj: -200
+    logging: *default-logging
+    environment:
+      REDISCLI_AUTH: "${REDIS_PASSWORD:?请在 .env 设置 REDIS_PASSWORD}"
+    command: ["sh", "-ec", 'exec redis-server --maxmemory 64mb --maxmemory-policy noeviction --appendonly yes --appendfsync everysec --requirepass "$$REDISCLI_AUTH"']
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -qx PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  migrate:
+    image: selection-vn-app:local
+    restart: "no"
+    mem_limit: 128m
+    logging: *default-logging
+    environment:
+      NODE_ENV: production
+      NODE_OPTIONS: "--max-old-space-size=112"
+      DATABASE_URL: "postgres://selection:${POSTGRES_PASSWORD:?请在 .env 设置 POSTGRES_PASSWORD}@postgres:5432/selection"
+    command: ["node", "packages/db/dist/migrate.js"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    image: selection-vn-app:local
+    restart: unless-stopped
+    mem_limit: 256m
+    logging: *default-logging
+    environment:
+      NODE_ENV: production
+      NODE_OPTIONS: "--max-old-space-size=192"
+      DB_AUTO_MIGRATE: "false"
+      HOST: 0.0.0.0
+      PORT: "3001"
+      DATABASE_URL: "postgres://selection:${POSTGRES_PASSWORD:?请在 .env 设置 POSTGRES_PASSWORD}@postgres:5432/selection"
+      REDIS_URL: "redis://:${REDIS_PASSWORD:?请在 .env 设置 REDIS_PASSWORD}@redis:6379"
+      APP_MASTER_KEY: "${APP_MASTER_KEY:?请在 .env 设置 APP_MASTER_KEY}"
+      OUTBOUND_DOH_FALLBACK: "${OUTBOUND_DOH_FALLBACK:-true}"
+      TRUSTED_PROVIDER_ORIGINS: "${TRUSTED_PROVIDER_ORIGINS:-}"
+      AUTH_REQUIRED: "${AUTH_REQUIRED:-true}"
+      TRUST_PROXY: "${TRUST_PROXY:-true}"
+      RUN_EMBEDDED_WORKER: "false"
+      COOKIE_SECURE: "${COOKIE_SECURE:-false}"
+      ADMIN_USERNAME: "${ADMIN_USERNAME:-admin}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-}"
+      WEB_ORIGIN: "http://127.0.0.1:5173"
+      ASSETS_DIR: /app/data/generated-assets
+      API_ALLOWED_HOSTS: "api:3001"
+    command: ["node", "apps/api/dist/main.js"]
+    ports:
+      - "127.0.0.1:3001:3001"
+    volumes:
+      - appdata:/app/data
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/health/ready').then(r=>process.exit(r.status===200?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+
+  worker:
+    image: selection-vn-app:local
+    restart: unless-stopped
+    mem_limit: 384m
+    logging: *default-logging
+    environment:
+      NODE_ENV: production
+      NODE_OPTIONS: "--max-old-space-size=256"
+      DB_AUTO_MIGRATE: "false"
+      DATABASE_URL: "postgres://selection:${POSTGRES_PASSWORD:?请在 .env 设置 POSTGRES_PASSWORD}@postgres:5432/selection"
+      REDIS_URL: "redis://:${REDIS_PASSWORD:?请在 .env 设置 REDIS_PASSWORD}@redis:6379"
+      APP_MASTER_KEY: "${APP_MASTER_KEY:?请在 .env 设置 APP_MASTER_KEY}"
+      OUTBOUND_DOH_FALLBACK: "${OUTBOUND_DOH_FALLBACK:-true}"
+      TRUSTED_PROVIDER_ORIGINS: "${TRUSTED_PROVIDER_ORIGINS:-}"
+      ASSETS_DIR: /app/data/generated-assets
+      VIPS_CONCURRENCY: "1"
+      MALLOC_ARENA_MAX: "2"
+      MEDIA_MIN_FREE_MB: "${MEDIA_MIN_FREE_MB:-512}"
+      WORKER_ID: "selection-worker-1"
+      WORKER_HEALTH_FILE: /tmp/selection-worker-health
+    command: ["node", "apps/worker/dist/main.js"]
+    volumes:
+      - appdata:/app/data:rw
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "const fs=require('fs');try{const s=fs.statSync('/tmp/selection-worker-health');process.exit(Date.now()-s.mtimeMs<120000?0:1)}catch{process.exit(1)}"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 45s
+
+  web:
+    image: selection-vn-app:local
+    restart: unless-stopped
+    mem_limit: 64m
+    logging: *default-logging
+    environment:
+      NODE_ENV: production
+      NODE_OPTIONS: "--max-old-space-size=48"
+      HOST: 0.0.0.0
+      PORT: "5173"
+      API_TARGET: "http://api:3001"
+    command: ["node", "apps/web/serve.mjs"]
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/').then(r=>process.exit(r.status===200?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+volumes:
+  pgdata:
+  redisdata:
+  appdata:

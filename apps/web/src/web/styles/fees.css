@@ -1,0 +1,132 @@
+/* ---------------------------- Fees and Budget ---------------------------- */
+.budget-hero { padding: var(--pad) }
+.budget-hero-top { display: flex; align-items: start; justify-content: space-between; gap: 12px; margin-bottom: 14px }
+.budget-status { flex: none }
+.budget-headline b { display: block; font-size: 34px; color: var(--profit); margin: 4px 0; letter-spacing: -.03em }
+.budget-progress { display: flex; border-radius: 999px; height: 12px; background: #e2e8f0; overflow: hidden; margin: 20px 0 14px }
+.seg-settled, .dot-settled { background: var(--brand) }
+.seg-reserved, .dot-reserved { background: #d97706 }
+.dot-remaining { background: #e2e8f0 }
+.budget-numbers { display: grid; grid-template-columns: repeat(3, 1fr) 1.6fr; gap: 14px }
+.budget-cell { display: grid; align-content: center; color: var(--ink-500); font-size: 12.5px; padding-left: 12px; border-left: 2px solid var(--line) }
+.budget-cell b { color: var(--ink-900); font-size: 16px; margin-top: 2px }
+.budget-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: 12.5px; color: var(--ink-600) }
+.budget-legend span { display: inline-flex; align-items: center; gap: 5px }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none }
+.budget-used { margin-left: auto; color: var(--ink-500) }
+.budget-used b { color: var(--ink-900) }
+.budget-editor { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line) }
+.budget-editor .field { flex: 1 1 190px; max-width: 280px }
+.budget-save { min-height: 38px }
+
+.ledger-card, .fee-rules-card, .fee-fx-card { overflow: hidden }
+.table-wrap { width: 100% }
+.ledger-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 12px }
+.fee-table:not(.fx-table) :is(th, td):nth-child(3), .fx-table :is(th, td):nth-child(2) { text-align: right }
+.ledger-table th {
+  text-align: left; font-size: 11.5px; font-weight: 700; color: var(--ink-500);
+  letter-spacing: 0.04em; text-transform: uppercase; padding: 11px 12px;
+  background: var(--bg-subtle); border-bottom: 1px solid var(--line); white-space: nowrap;
+}
+.ledger-table td { padding: 14px 12px; font-size: 13px; border-bottom: 1px solid var(--line); vertical-align: middle; color: var(--ink-700) }
+.ledger-table tbody tr:last-child td { border-bottom: 0 }
+.ledger-table tbody tr:hover td { background: #f8fafc }
+.ledger-table th.th-amount, .th-amount, .amount-cell { text-align: right }
+.amount-cell b { color: var(--ink-900); font-size: 12.5px; font-weight: 700 }
+.cell-stack { display: flex; flex-direction: column; gap: 1px; min-width: 0 }
+.cell-stack b { font-size: 12.5px; color: var(--ink-800); font-weight: 600 }
+.cell-stack .dim { font-size: 11.5px }
+.ledger-empty { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 14px }
+@media (min-width: 900px) {
+  .fee-table:not(.fx-table) th:nth-child(5) { width: 143px }
+  .fee-table:not(.fx-table) th:last-child { width: 92px }
+  .fee-table:not(.fx-table) th:nth-child(3) { width: 17% }
+  .fee-table:not(.fx-table) th:nth-child(4) { width: 124px }
+}
+@media (max-width: 899px) {
+  .ledger-table thead { display: none }
+  .ledger-table, .ledger-table tbody, .ledger-table tr, .ledger-table td { display: block; width: 100% }
+  .ledger-table tr { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-bottom: 1px solid var(--line) }
+  .ledger-table tbody tr:last-child { border-bottom: 0 }
+  .ledger-table td { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 0; border: 0; text-align: left }
+  .ledger-table td::before { content: attr(data-label); flex: none; font-size: 11.5px; font-weight: 600; color: var(--ink-400); padding-top: 1px }
+  .ledger-table td .cell-stack { align-items: flex-end; text-align: right }
+  .ledger-table td.amount-cell { text-align: right }
+  .fee-table .fee-inline-fields { align-items: stretch }
+  .budget-editor .field { max-width: none }
+  .budget-numbers { grid-template-columns: 1fr 1.2fr }
+  .budget-used { margin-left: 0 }
+}
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0 }
+.fee-stats { padding: var(--pad) }
+.fee-stats-grid .budget-cell b { font-size: 20px }
+.budget-cell.is-verified b { color: var(--ok) }
+.budget-cell.is-unverified b { color: var(--warn) }
+.budget-cell.is-fx b { color: var(--brand); font-size: 16px }
+.fee-fx-rate { letter-spacing: 0 }
+.fee-stat-note { font-size: 12px; color: var(--ink-500); line-height: 1.35; white-space: normal; overflow-wrap: anywhere; text-wrap: balance }
+.fee-inline-error { margin: 10px 14px 0 }
+.fee-table td { vertical-align: top }
+.fee-table th { white-space: nowrap }
+.fee-metric { display: flex; justify-content: flex-end; align-items: baseline; gap: 5px; flex-wrap: wrap }
+.fee-table .fee-metric b { overflow-wrap: anywhere }
+.fee-metric .dim { font-size: 11.5px }
+.fee-note { overflow-wrap: anywhere }
+.fee-status-cell { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-width: 0 }
+.fee-actions { display: flex; flex-wrap: wrap; gap: 5px }
+.fee-inline-fields { display: flex; flex-direction: column; gap: 5px; min-width: 0; max-width: 100% }
+.fee-inline-field { display: flex; flex-direction: column; gap: 2px; min-width: 0 }
+.fee-inline-field span { font-size: 12px; color: var(--ink-500) }
+.fee-inline-field .fee-input { padding: 5px 8px; font-size: 12px }
+.fee-input { width: 100%; max-width: 100%; min-width: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-md); padding: 8px 10px; font-size: 13px; background: #fff; color: var(--ink-900); line-height: 1.4 }
+.fee-input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14) }
+.fee-input:disabled { background: var(--bg-subtle); color: var(--ink-400); cursor: not-allowed }
+.fee-textarea { resize: vertical; min-height: 58px; font-family: inherit }
+.fee-panel { overflow: hidden }
+.fee-panel-summary { display: flex; align-items: center; gap: 9px; padding: 13px 15px; cursor: pointer; list-style: none }
+.fee-panel-summary::-webkit-details-marker { display: none }
+.fee-panel-ic { width: 30px; height: 30px; border-radius: 8px; background: var(--brand-50); border: 1px solid var(--brand-line); color: var(--brand); display: flex; align-items: center; justify-content: center; flex: none }
+.fee-panel-ic .icon { width: 16px; height: 16px }
+.fee-panel-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px }
+.fee-panel-title b { font-size: 13.5px; font-weight: 700; color: var(--ink-900) }
+.fee-panel-sub { font-size: 12px; color: var(--ink-500); line-height: 1.5; overflow-wrap: anywhere }
+.fee-panel-chev { color: var(--ink-400); display: flex; flex: none; transition: transform var(--motion) }
+.fee-panel-chev .icon { width: 16px; height: 16px }
+.fee-panel[open] .fee-panel-chev { transform: rotate(180deg) }
+.fee-panel-body { padding: 12px 15px 15px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 11px }
+.fee-form { display: grid; grid-template-columns: 1fr; gap: 10px }
+.fee-form .span-2 { grid-column: 1 / -1 }
+.fee-form-actions, .fee-import-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap }
+.fee-file-btn { position: relative; overflow: hidden; cursor: pointer }
+.fee-csv-hint { overflow-wrap: anywhere; word-break: break-all; font-family: var(--font-mono); font-size: 11.5px }
+.fee-csv-input { min-height: 132px; font-family: var(--font-mono); font-size: 12px }
+.fee-import-row { display: flex; align-items: flex-end; gap: 9px; flex-wrap: wrap }
+.fee-import-row .field { flex: 1 1 200px; min-width: 0 }
+.fee-import-row .btn { min-height: 38px }
+.manual-fx {
+  display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: flex-end;
+  padding: 14px var(--pad); border-block: 1px solid var(--line); background: var(--bg-subtle);
+}
+.fx-equation { display: flex; align-items: center; gap: 8px; font-size: 13px; white-space: nowrap; color: var(--ink-700) }
+.fx-equation input { width: 154px; text-align: right }
+.manual-fx :is(.fee-input, .btn) { height: 40px }
+.fee-stats-grid .budget-cell { min-width: 0; overflow-wrap: anywhere }
+.fee-stats-grid .is-fx span { white-space: normal }
+.fee-table.fx-table td { overflow-wrap: anywhere }
+.fee-import-result { border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--bg-subtle); padding: 10px 11px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; min-width: 0 }
+.fee-import-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; color: var(--ink-700) }
+.fee-import-summary b { font-size: 14px; font-weight: 700 }
+.fee-error-list { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 3px; color: var(--danger); font-size: 12px; line-height: 1.5; word-break: break-word; overflow-wrap: anywhere }
+.fee-table .btn { padding: 6px; font-size: 12px }
+@media (min-width: 680px) { .fee-form { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+@media (max-width: 899px) {
+  .fee-table { min-width: 0 }
+  .fee-table td { overflow-wrap: anywhere }
+  .fee-table td > * { min-width: 0; max-width: 100% }
+  .fee-table td > .cell-stack, .fee-table td > .fee-status-cell, .fee-table td > .fee-actions { align-items: flex-end; text-align: right }
+  .fee-table td > .fee-actions { justify-content: flex-end }
+  .fee-table td > .fee-inline-fields, .fee-table td > .fee-input { flex: 1 1 auto; text-align: left }
+  .fee-table td > .fee-status-cell .btn { max-width: 100% }
+}
+

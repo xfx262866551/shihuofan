@@ -1,0 +1,24 @@
+# Never ship secrets, local data, build output or docs into the Docker build context.
+.env
+.env.*
+!.env.example
+.tmp
+docs
+tests
+ops
+.git
+.gitignore
+node_modules
+**/node_modules
+**/dist
+**/*.tsbuildinfo
+*.zip
+*.log
+*.pid
+apps/web/*.png
+apps/web/scripts/smoke-*
+apps/web/scripts/check-web.mjs
+README.md
+CONTRIBUTING.md
+LICENSE
+docs/architecture

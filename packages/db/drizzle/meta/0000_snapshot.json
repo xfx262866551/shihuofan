@@ -1,0 +1,3200 @@
+{
+  "id": "ec55e917-fd3c-4bf5-a77a-46b038563e8d",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.api_cost_ledger": {
+      "name": "api_cost_ledger",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigserial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "idempotency_key": {
+          "name": "idempotency_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "budget_bucket": {
+          "name": "budget_bucket",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'default'"
+        },
+        "provider": {
+          "name": "provider",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "operation": {
+          "name": "operation",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "product_id": {
+          "name": "product_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "shop_account_id": {
+          "name": "shop_account_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "units": {
+          "name": "units",
+          "type": "numeric(14, 4)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'1'"
+        },
+        "unit_cost": {
+          "name": "unit_cost",
+          "type": "numeric(20, 10)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'0'"
+        },
+        "cost_amount": {
+          "name": "cost_amount",
+          "type": "numeric(14, 6)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'0'"
+        },
+        "currency": {
+          "name": "currency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'CNY'"
+        },
+        "fx_to_cny": {
+          "name": "fx_to_cny",
+          "type": "numeric(20, 10)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'1'"
+        },
+        "cost_cny": {
+          "name": "cost_cny",
+          "type": "numeric(14, 6)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'0'"
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'reserved'"
+        },
+        "budget_day": {
+          "name": "budget_day",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "((now() AT TIME ZONE 'Asia/Shanghai')::date)"
+        },
+        "occurred_at": {
+          "name": "occurred_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "settled_at": {
+          "name": "settled_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "meta": {
+          "name": "meta",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        }
+      },
+      "indexes": {
+        "idx_cost_day": {
+          "name": "idx_cost_day",
+          "columns": [
+            {
+              "expression": "budget_bucket",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "budget_day",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_cost_reserved": {
+          "name": "idx_cost_reserved",
+          "columns": [
+            {
+              "expression": "budget_bucket",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "budget_day",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "status = 'reserved'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "api_cost_ledger_product_id_products_id_fk": {
+          "name": "api_cost_ledger_product_id_products_id_fk",
+          "tableFrom": "api_cost_ledger",
+          "tableTo": "products",
+          "columnsFrom": [
+            "product_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "api_cost_ledger_shop_account_id_shop_accounts_id_fk": {
+          "name": "api_cost_ledger_shop_account_id_shop_accounts_id_fk",
+          "tableFrom": "api_cost_ledger",
+          "tableTo": "shop_accounts",
+          "columnsFrom": [
+            "shop_account_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "api_cost_ledger_idempotency_key_unique": {
+          "name": "api_cost_ledger_idempotency_key_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "idempotency_key"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ck_api_cost_ledger_units": {
+          "name": "ck_api_cost_ledger_units",
+          "value": "units > 0"
+        },
+        "ck_api_cost_ledger_unit_cost": {
+          "name": "ck_api_cost_ledger_unit_cost",
+          "value": "unit_cost >= 0"
+        },
+        "ck_api_cost_ledger_cost_amount": {
+          "name": "ck_api_cost_ledger_cost_amount",
+          "value": "cost_amount >= 0"
+        },
+        "ck_api_cost_ledger_currency": {
+          "name": "ck_api_cost_ledger_currency",
+          "value": "currency ~ '^[A-Z]{3}$'"
+        },
+        "ck_api_cost_ledger_fx_to_cny": {
+          "name": "ck_api_cost_ledger_fx_to_cny",
+          "value": "fx_to_cny > 0"
+        },
+        "ck_api_cost_ledger_cost_cny": {
+          "name": "ck_api_cost_ledger_cost_cny",
+          "value": "cost_cny >= 0"
+        },
+        "ck_api_cost_ledger_status": {
+          "name": "ck_api_cost_ledger_status",
+          "value": "status IN ('reserved','settled','released')"
+        },
+        "ck_cost_settled": {
+          "name": "ck_cost_settled",
+          "value": "status <> 'settled' OR settled_at IS NOT NULL"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.budget_policies": {
+      "name": "budget_policies",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigserial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "budget_bucket": {
+          "name": "budget_bucket",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "currency": {
+          "name": "currency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'CNY'"
+        },
+        "day_boundary_tz": {
+          "name": "day_boundary_tz",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'Asia/Shanghai'"
+        },
+        "daily_limit": {
+          "name": "daily_limit",
+          "type": "numeric(14, 4)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "monthly_limit": {
+          "name": "monthly_limit",
+          "type": "numeric(14, 4)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "hard_stop": {
+          "name": "hard_stop",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "enabled": {
+          "name": "enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "uq_budget_bucket": {
+          "name": "uq_budget_bucket",
+          "nullsNotDistinct": false,
+          "columns": [
+            "budget_bucket",
+            "currency"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ck_budget_policies_currency": {
+          "name": "ck_budget_policies_currency",
+          "value": "currency ~ '^[A-Z]{3}$'"
+        },
+        "ck_budget_policies_daily_limit": {
+          "name": "ck_budget_policies_daily_limit",
+          "value": "daily_limit >= 0"
+        },
+        "ck_budget_policies_monthly_limit": {
+          "name": "ck_budget_policies_monthly_limit",
+          "value": "monthly_limit IS NULL OR monthly_limit >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.fee_rules": {
+      "name": "fee_rules",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigserial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "platform": {
+          "name": "platform",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "site_code": {
+          "name": "site_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rule_type": {
+          "name": "rule_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "category_scope": {
+          "name": "category_scope",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "listing_tier": {
+          "name": "listing_tier",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "rate": {
+          "name": "rate",
+          "type": "numeric(9, 6)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fixed_amount": {
+          "name": "fixed_amount",
+          "type": "numeric(14, 4)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "threshold_amount": {
+          "name": "threshold_amount",
+          "type": "numeric(14, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "currency": {
+          "name": "currency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "weight_band_min_g": {
+          "name": "weight_band_min_g",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "weight_band_max_g": {
+          "name": "weight_band_max_g",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "calc_basis": {
+          "name": "calc_basis",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "params": {
+          "name": "params",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        },
+        "verified_status": {
+          "name": "verified_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'unverified'"
+        },
+        "verified_source": {
+          "name": "verified_source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "effective_from": {
+          "name": "effective_from",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "effective_to": {
+          "name": "effective_to",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "source_note": {
+          "name": "source_note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_by": {
+          "name": "updated_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "uq_fee_rule_slot": {
+          "name": "uq_fee_rule_slot",
+          "columns": [
+            {
+              "expression": "platform",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "site_code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "rule_type",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "category_scope",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "listing_tier",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "COALESCE(weight_band_min_g, -1)",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "effective_from",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_fee_rules_lookup": {
+          "name": "idx_fee_rules_lookup",
+          "columns": [
+            {
+              "expression": "platform",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "site_code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "rule_type",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "effective_from",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "ck_fee_rules_rule_type": {
+          "name": "ck_fee_rules_rule_type",
+          "value": "rule_type IN ('commission','transaction_fee','fixed_fee_low_price','free_shipping_threshold','min_listing_price','shipping_rate_card','fx_loss','other')"
+        },
+        "ck_fee_rules_rate": {
+          "name": "ck_fee_rules_rate",
+          "value": "rate IS NULL OR (rate >= 0 AND rate <= 1)"
+        },
+        "ck_fee_rules_fixed_amount": {
+          "name": "ck_fee_rules_fixed_amount",
+          "value": "fixed_amount IS NULL OR fixed_amount >= 0"
+        },
+        "ck_fee_rules_threshold_amount": {
+          "name": "ck_fee_rules_threshold_amount",
+          "value": "threshold_amount IS NULL OR threshold_amount >= 0"
+        },
+        "ck_fee_rules_currency": {
+          "name": "ck_fee_rules_currency",
+          "value": "currency IS NULL OR currency ~ '^[A-Z]{3}$'"
+        },
+        "ck_fee_rules_weight_band_min_g": {
+          "name": "ck_fee_rules_weight_band_min_g",
+          "value": "weight_band_min_g IS NULL OR weight_band_min_g >= 0"
+        },
+        "ck_fee_rules_weight_band_max_g": {
+          "name": "ck_fee_rules_weight_band_max_g",
+          "value": "weight_band_max_g IS NULL OR weight_band_max_g >= 0"
+        },
+        "ck_fee_rules_verified_status": {
+          "name": "ck_fee_rules_verified_status",
+          "value": "verified_status IN ('verified','unverified')"
+        },
+        "ck_fee_window": {
+          "name": "ck_fee_window",
+          "value": "effective_to IS NULL OR effective_to >= effective_from"
+        },
+        "ck_fee_band": {
+          "name": "ck_fee_band",
+          "value": "weight_band_max_g IS NULL OR weight_band_min_g IS NULL OR weight_band_max_g >= weight_band_min_g"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.fx_rates": {
+      "name": "fx_rates",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigserial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "base_currency": {
+          "name": "base_currency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "quote_currency": {
+          "name": "quote_currency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "rate": {
+          "name": "rate",
+          "type": "numeric(20, 10)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source": {
+          "name": "source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'manual'"
+        },
+        "as_of": {
+          "name": "as_of",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fetched_at": {
+          "name": "fetched_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "uq_fx_pair_day": {
+          "name": "uq_fx_pair_day",
+          "nullsNotDistinct": false,
+          "columns": [
+            "base_currency",
+            "quote_currency",
+            "as_of"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ck_fx_rates_base_currency": {
+          "name": "ck_fx_rates_base_currency",
+          "value": "base_currency ~ '^[A-Z]{3}$'"
+        },
+        "ck_fx_rates_quote_currency": {
+          "name": "ck_fx_rates_quote_currency",
+          "value": "quote_currency ~ '^[A-Z]{3}$'"
+        },
+        "ck_fx_rates_rate": {
+          "name": "ck_fx_rates_rate",
+          "value": "rate > 0"
+        },
+        "ck_fx_pair": {
+          "name": "ck_fx_pair",
+          "value": "base_currency <> quote_currency"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.global_products": {
+      "name": "global_products",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigserial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "product_id": {
+          "name": "product_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "platform": {
+          "name": "platform",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "global_item_id": {
+          "name": "global_item_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'draft'"
+        },
+        "payload": {
+          "name": "payload",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "global_products_product_id_products_id_fk": {
+          "name": "global_products_product_id_products_id_fk",
+          "tableFrom": "global_products",
+          "tableTo": "products",
+          "columnsFrom": [
+            "product_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "uq_global_item": {
+          "name": "uq_global_item",
+          "nullsNotDistinct": false,
+          "columns": [
+            "platform",
+            "global_item_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ck_global_products_status": {
+          "name": "ck_global_products_status",
+          "value": "status IN ('draft','created','published','failed','paused','archived')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.listing_skus": {
+      "name": "listing_skus",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigserial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "listing_id": {
+          "name": "listing_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "product_sku_id": {
+          "name": "product_sku_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "seller_sku": {
+          "name": "seller_sku",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "platform_sku_id": {
+          "name": "platform_sku_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "price": {
+          "name": "price",
+          "type": "numeric(14, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "currency": {
+          "name": "currency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "stock": {
+          "name": "stock",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "last_synced_at": {
+          "name": "last_synced_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "uq_platform_sku": {
+          "name": "uq_platform_sku",
+          "columns": [
+            {
+              "expression": "platform_sku_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "platform_sku_id IS NOT NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "listing_skus_listing_id_platform_listings_id_fk": {
+          "name": "listing_skus_listing_id_platform_listings_id_fk",
+          "tableFrom": "listing_skus",
+          "tableTo": "platform_listings",
+          "columnsFrom": [
+            "listing_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "listing_skus_product_sku_id_product_skus_id_fk": {
+          "name": "listing_skus_product_sku_id_product_skus_id_fk",
+          "tableFrom": "listing_skus",
+          "tableTo": "product_skus",
+          "columnsFrom": [
+            "product_sku_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "uq_listing_sku": {
+          "name": "uq_listing_sku",
+          "nullsNotDistinct": false,
+          "columns": [
+            "listing_id",
+            "seller_sku"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ck_listing_skus_price": {
+          "name": "ck_listing_skus_price",
+          "value": "price > 0"
+        },
+        "ck_listing_skus_currency": {
+          "name": "ck_listing_skus_currency",
+          "value": "currency ~ '^[A-Z]{3}$'"
+        },
+        "ck_listing_skus_stock": {
+          "name": "ck_listing_skus_stock",
+          "value": "stock >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.media_assets": {
+      "name": "media_assets",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigserial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "product_id": {
+          "name": "product_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sku_id": {
+          "name": "sku_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "site_code": {
+          "name": "site_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "asset_kind": {
+          "name": "asset_kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "slot": {
+          "name": "slot",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "locale": {
+          "name": "locale",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'en'"
+        },
+        "currency": {
+          "name": "currency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "claim_evidence": {
+          "name": "claim_evidence",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "generation_mode": {
+          "name": "generation_mode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "provider": {
+          "name": "provider",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "model": {
+          "name": "model",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "prompt": {
+          "name": "prompt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "storage_url": {
+          "name": "storage_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "file_sha256": {
+          "name": "file_sha256",
+          "type": "char(64)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "platform_media_uri": {
+          "name": "platform_media_uri",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "compliance_checks": {
+          "name": "compliance_checks",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'queued'"
+        },
+        "reviewed_by": {
+          "name": "reviewed_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reviewed_at": {
+          "name": "reviewed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cost_ledger_id": {
+          "name": "cost_ledger_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cost_amount": {
+          "name": "cost_amount",
+          "type": "numeric(14, 6)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'0'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "uq_media_dedup": {
+          "name": "uq_media_dedup",
+          "columns": [
+            {
+              "expression": "product_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "COALESCE(sku_id, 0)",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "COALESCE(site_code, '')",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "asset_kind",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "COALESCE(slot, '')",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "locale",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "COALESCE(file_sha256, '')",
+              "asc": true,
+              "isExpression": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_media_pending": {
+          "name": "idx_media_pending",
+          "columns": [
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "status IN ('queued','needs_review')",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "media_assets_product_id_products_id_fk": {
+          "name": "media_assets_product_id_products_id_fk",
+          "tableFrom": "media_assets",
+          "tableTo": "products",
+          "columnsFrom": [
+            "product_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "media_assets_sku_id_product_skus_id_fk": {
+          "name": "media_assets_sku_id_product_skus_id_fk",
+          "tableFrom": "media_assets",
+          "tableTo": "product_skus",
+          "columnsFrom": [
+            "sku_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "media_assets_cost_ledger_id_api_cost_ledger_id_fk": {
+          "name": "media_assets_cost_ledger_id_api_cost_ledger_id_fk",
+          "tableFrom": "media_assets",
+          "tableTo": "api_cost_ledger",
+          "columnsFrom": [
+            "cost_ledger_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "ck_media_assets_asset_kind": {
+          "name": "ck_media_assets_asset_kind",
+          "value": "asset_kind IN ('source_image','cutout','stitched_review','set_image','fission','video')"
+        },
+        "ck_media_assets_locale": {
+          "name": "ck_media_assets_locale",
+          "value": "locale ~ '^[a-z]{2,3}(-[A-Z]{2})?$'"
+        },
+        "ck_media_assets_currency": {
+          "name": "ck_media_assets_currency",
+          "value": "currency IS NULL OR currency ~ '^[A-Z]{3}$'"
+        },
+        "ck_media_assets_generation_mode": {
+          "name": "ck_media_assets_generation_mode",
+          "value": "generation_mode IN ('cloud_gen','cloud_matting','cpu_matting','programmatic','upload')"
+        },
+        "ck_media_assets_status": {
+          "name": "ck_media_assets_status",
+          "value": "status IN ('queued','generated','auto_passed','needs_review','reviewed','rejected','archived')"
+        },
+        "ck_media_assets_cost_amount": {
+          "name": "ck_media_assets_cost_amount",
+          "value": "cost_amount >= 0"
+        },
+        "ck_media_reviewed": {
+          "name": "ck_media_reviewed",
+          "value": "status <> 'reviewed' OR (reviewed_by IS NOT NULL AND reviewed_at IS NOT NULL)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.outbox_events": {
+      "name": "outbox_events",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigserial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "aggregate_type": {
+          "name": "aggregate_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "aggregate_id": {
+          "name": "aggregate_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "event_type": {
+          "name": "event_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "payload": {
+          "name": "payload",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        },
+        "dedupe_key": {
+          "name": "dedupe_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "available_at": {
+          "name": "available_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "published_at": {
+          "name": "published_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "idx_outbox_pending": {
+          "name": "idx_outbox_pending",
+          "columns": [
+            {
+              "expression": "available_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "published_at IS NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "outbox_events_dedupe_key_unique": {
+          "name": "outbox_events_dedupe_key_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "dedupe_key"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.platform_listings": {
+      "name": "platform_listings",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigserial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "shop_account_id": {
+          "name": "shop_account_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "global_product_id": {
+          "name": "global_product_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "product_id": {
+          "name": "product_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "platform": {
+          "name": "platform",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "site_code": {
+          "name": "site_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "evaluation_id": {
+          "name": "evaluation_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "locale": {
+          "name": "locale",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "title_variants": {
+          "name": "title_variants",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "category_id": {
+          "name": "category_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "attributes": {
+          "name": "attributes",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "price": {
+          "name": "price",
+          "type": "numeric(14, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "currency": {
+          "name": "currency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "remote_site_item_id": {
+          "name": "remote_site_item_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "platform_status": {
+          "name": "platform_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'draft'"
+        },
+        "last_error": {
+          "name": "last_error",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "listed_at": {
+          "name": "listed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "archived_at": {
+          "name": "archived_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "uq_listing_remote_item": {
+          "name": "uq_listing_remote_item",
+          "columns": [
+            {
+              "expression": "platform",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "site_code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "remote_site_item_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "remote_site_item_id IS NOT NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_listing_product": {
+          "name": "idx_listing_product",
+          "columns": [
+            {
+              "expression": "product_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "platform",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "site_code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "platform_listings_shop_account_id_shop_accounts_id_fk": {
+          "name": "platform_listings_shop_account_id_shop_accounts_id_fk",
+          "tableFrom": "platform_listings",
+          "tableTo": "shop_accounts",
+          "columnsFrom": [
+            "shop_account_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "platform_listings_global_product_id_global_products_id_fk": {
+          "name": "platform_listings_global_product_id_global_products_id_fk",
+          "tableFrom": "platform_listings",
+          "tableTo": "global_products",
+          "columnsFrom": [
+            "global_product_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "platform_listings_product_id_products_id_fk": {
+          "name": "platform_listings_product_id_products_id_fk",
+          "tableFrom": "platform_listings",
+          "tableTo": "products",
+          "columnsFrom": [
+            "product_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "platform_listings_evaluation_id_profit_evaluations_id_fk": {
+          "name": "platform_listings_evaluation_id_profit_evaluations_id_fk",
+          "tableFrom": "platform_listings",
+          "tableTo": "profit_evaluations",
+          "columnsFrom": [
+            "evaluation_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "uq_listing_slot": {
+          "name": "uq_listing_slot",
+          "nullsNotDistinct": false,
+          "columns": [
+            "shop_account_id",
+            "platform",
+            "site_code",
+            "product_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ck_platform_listings_price": {
+          "name": "ck_platform_listings_price",
+          "value": "price IS NULL OR price > 0"
+        },
+        "ck_platform_listings_currency": {
+          "name": "ck_platform_listings_currency",
+          "value": "currency IS NULL OR currency ~ '^[A-Z]{3}$'"
+        },
+        "ck_platform_listings_platform_status": {
+          "name": "ck_platform_listings_platform_status",
+          "value": "platform_status IN ('draft','exported','listed','paused','rejected','archived')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.product_skus": {
+      "name": "product_skus",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigserial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "product_id": {
+          "name": "product_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sku_code": {
+          "name": "sku_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "spec_attrs": {
+          "name": "spec_attrs",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        },
+        "spec_signature": {
+          "name": "spec_signature",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "declared_weight_kg": {
+          "name": "declared_weight_kg",
+          "type": "numeric(10, 3)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "packed_weight_kg": {
+          "name": "packed_weight_kg",
+          "type": "numeric(10, 3)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "length_cm": {
+          "name": "length_cm",
+          "type": "numeric(8, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "width_cm": {
+          "name": "width_cm",
+          "type": "numeric(8, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "height_cm": {
+          "name": "height_cm",
+          "type": "numeric(8, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "image_url": {
+          "name": "image_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'active'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "idx_sku_spec": {
+          "name": "idx_sku_spec",
+          "columns": [
+            {
+              "expression": "product_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "spec_signature",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "product_skus_product_id_products_id_fk": {
+          "name": "product_skus_product_id_products_id_fk",
+          "tableFrom": "product_skus",
+          "tableTo": "products",
+          "columnsFrom": [
+            "product_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "uq_sku_code": {
+          "name": "uq_sku_code",
+          "nullsNotDistinct": false,
+          "columns": [
+            "product_id",
+            "sku_code"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ck_product_skus_declared_weight_kg": {
+          "name": "ck_product_skus_declared_weight_kg",
+          "value": "declared_weight_kg IS NULL OR declared_weight_kg > 0"
+        },
+        "ck_product_skus_packed_weight_kg": {
+          "name": "ck_product_skus_packed_weight_kg",
+          "value": "packed_weight_kg IS NULL OR packed_weight_kg > 0"
+        },
+        "ck_product_skus_length_cm": {
+          "name": "ck_product_skus_length_cm",
+          "value": "length_cm IS NULL OR length_cm > 0"
+        },
+        "ck_product_skus_width_cm": {
+          "name": "ck_product_skus_width_cm",
+          "value": "width_cm IS NULL OR width_cm > 0"
+        },
+        "ck_product_skus_height_cm": {
+          "name": "ck_product_skus_height_cm",
+          "value": "height_cm IS NULL OR height_cm > 0"
+        },
+        "ck_product_skus_status": {
+          "name": "ck_product_skus_status",
+          "value": "status IN ('active','archived')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.products": {
+      "name": "products",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigserial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "batch_ref": {
+          "name": "batch_ref",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "source_provider": {
+          "name": "source_provider",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_platform": {
+          "name": "source_platform",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_site_code": {
+          "name": "source_site_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_product_id": {
+          "name": "source_product_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cover_url": {
+          "name": "cover_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "category_path": {
+          "name": "category_path",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "currency": {
+          "name": "currency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "price": {
+          "name": "price",
+          "type": "numeric(14, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "units_sold": {
+          "name": "units_sold",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gmv": {
+          "name": "gmv",
+          "type": "numeric(16, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "metrics": {
+          "name": "metrics",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        },
+        "image_embedding": {
+          "name": "image_embedding",
+          "type": "vector(768)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "embedding_model": {
+          "name": "embedding_model",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "visual_dup_of": {
+          "name": "visual_dup_of",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cargo_type": {
+          "name": "cargo_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'general'"
+        },
+        "cert_required": {
+          "name": "cert_required",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "manual_override": {
+          "name": "manual_override",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'discovered'"
+        },
+        "risk_flags": {
+          "name": "risk_flags",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'"
+        },
+        "archived_at": {
+          "name": "archived_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "idx_products_status": {
+          "name": "idx_products_status",
+          "columns": [
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_products_embedding": {
+          "name": "idx_products_embedding",
+          "columns": [
+            {
+              "expression": "image_embedding",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last",
+              "opclass": "vector_cosine_ops"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "hnsw",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "products_visual_dup_of_products_id_fk": {
+          "name": "products_visual_dup_of_products_id_fk",
+          "tableFrom": "products",
+          "tableTo": "products",
+          "columnsFrom": [
+            "visual_dup_of"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "uq_product_source": {
+          "name": "uq_product_source",
+          "nullsNotDistinct": false,
+          "columns": [
+            "source_provider",
+            "source_platform",
+            "source_site_code",
+            "source_product_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ck_products_currency": {
+          "name": "ck_products_currency",
+          "value": "currency IS NULL OR currency ~ '^[A-Z]{3}$'"
+        },
+        "ck_products_price": {
+          "name": "ck_products_price",
+          "value": "price IS NULL OR price > 0"
+        },
+        "ck_products_units_sold": {
+          "name": "ck_products_units_sold",
+          "value": "units_sold IS NULL OR units_sold >= 0"
+        },
+        "ck_products_gmv": {
+          "name": "ck_products_gmv",
+          "value": "gmv IS NULL OR gmv >= 0"
+        },
+        "ck_products_cargo_type": {
+          "name": "ck_products_cargo_type",
+          "value": "cargo_type IN ('general','battery','liquid','magnetic','powder','restricted')"
+        },
+        "ck_products_status": {
+          "name": "ck_products_status",
+          "value": "status IN ('discovered','rule_rejected','visual_duped','compliance_blocked','sourcing','sourced','evaluated','approved','rejected','imaging','ready','archived')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.profit_evaluation_rules": {
+      "name": "profit_evaluation_rules",
+      "schema": "",
+      "columns": {
+        "evaluation_id": {
+          "name": "evaluation_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fee_rule_id": {
+          "name": "fee_rule_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "applied_amount": {
+          "name": "applied_amount",
+          "type": "numeric(14, 4)",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "profit_evaluation_rules_evaluation_id_profit_evaluations_id_fk": {
+          "name": "profit_evaluation_rules_evaluation_id_profit_evaluations_id_fk",
+          "tableFrom": "profit_evaluation_rules",
+          "tableTo": "profit_evaluations",
+          "columnsFrom": [
+            "evaluation_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "profit_evaluation_rules_fee_rule_id_fee_rules_id_fk": {
+          "name": "profit_evaluation_rules_fee_rule_id_fee_rules_id_fk",
+          "tableFrom": "profit_evaluation_rules",
+          "tableTo": "fee_rules",
+          "columnsFrom": [
+            "fee_rule_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "profit_evaluation_rules_evaluation_id_fee_rule_id_pk": {
+          "name": "profit_evaluation_rules_evaluation_id_fee_rule_id_pk",
+          "columns": [
+            "evaluation_id",
+            "fee_rule_id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.profit_evaluations": {
+      "name": "profit_evaluations",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigserial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "product_id": {
+          "name": "product_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sku_id": {
+          "name": "sku_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "quote_id": {
+          "name": "quote_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "platform": {
+          "name": "platform",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "site_code": {
+          "name": "site_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "order_channel": {
+          "name": "order_channel",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'self_operated'"
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "sale_price": {
+          "name": "sale_price",
+          "type": "numeric(14, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "merchant_discount": {
+          "name": "merchant_discount",
+          "type": "numeric(14, 2)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'0'"
+        },
+        "currency": {
+          "name": "currency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fx_rate_id": {
+          "name": "fx_rate_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fx_to_cny": {
+          "name": "fx_to_cny",
+          "type": "numeric(20, 10)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "gross_weight_kg": {
+          "name": "gross_weight_kg",
+          "type": "numeric(10, 3)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "length_cm": {
+          "name": "length_cm",
+          "type": "numeric(8, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "width_cm": {
+          "name": "width_cm",
+          "type": "numeric(8, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "height_cm": {
+          "name": "height_cm",
+          "type": "numeric(8, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "volumetric_divisor": {
+          "name": "volumetric_divisor",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 5000
+        },
+        "weight_rounding": {
+          "name": "weight_rounding",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'ceil_100g'"
+        },
+        "volumetric_weight_kg": {
+          "name": "volumetric_weight_kg",
+          "type": "numeric(10, 3)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "chargeable_weight_kg": {
+          "name": "chargeable_weight_kg",
+          "type": "numeric(10, 3)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "landed_cost_cny": {
+          "name": "landed_cost_cny",
+          "type": "numeric(14, 4)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fee_breakdown": {
+          "name": "fee_breakdown",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        },
+        "net_profit_cny": {
+          "name": "net_profit_cny",
+          "type": "numeric(14, 4)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "net_margin_rate": {
+          "name": "net_margin_rate",
+          "type": "numeric(8, 6)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "breakeven_price": {
+          "name": "breakeven_price",
+          "type": "numeric(14, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "breakeven_roi": {
+          "name": "breakeven_roi",
+          "type": "numeric(10, 3)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "stress_results": {
+          "name": "stress_results",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "sku_min_price": {
+          "name": "sku_min_price",
+          "type": "numeric(14, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "gate_result": {
+          "name": "gate_result",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "gate_reasons": {
+          "name": "gate_reasons",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "input_snapshot": {
+          "name": "input_snapshot",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        },
+        "evaluated_at": {
+          "name": "evaluated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "profit_evaluations_product_id_products_id_fk": {
+          "name": "profit_evaluations_product_id_products_id_fk",
+          "tableFrom": "profit_evaluations",
+          "tableTo": "products",
+          "columnsFrom": [
+            "product_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "profit_evaluations_sku_id_product_skus_id_fk": {
+          "name": "profit_evaluations_sku_id_product_skus_id_fk",
+          "tableFrom": "profit_evaluations",
+          "tableTo": "product_skus",
+          "columnsFrom": [
+            "sku_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "profit_evaluations_quote_id_supplier_quotes_id_fk": {
+          "name": "profit_evaluations_quote_id_supplier_quotes_id_fk",
+          "tableFrom": "profit_evaluations",
+          "tableTo": "supplier_quotes",
+          "columnsFrom": [
+            "quote_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "profit_evaluations_fx_rate_id_fx_rates_id_fk": {
+          "name": "profit_evaluations_fx_rate_id_fx_rates_id_fk",
+          "tableFrom": "profit_evaluations",
+          "tableTo": "fx_rates",
+          "columnsFrom": [
+            "fx_rate_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "ck_eval_version_line": {
+          "name": "ck_eval_version_line",
+          "nullsNotDistinct": true,
+          "columns": [
+            "product_id",
+            "sku_id",
+            "platform",
+            "site_code",
+            "order_channel",
+            "version"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ck_profit_evaluations_order_channel": {
+          "name": "ck_profit_evaluations_order_channel",
+          "value": "order_channel IN ('self_operated','creator')"
+        },
+        "ck_profit_evaluations_version": {
+          "name": "ck_profit_evaluations_version",
+          "value": "version >= 1"
+        },
+        "ck_profit_evaluations_sale_price": {
+          "name": "ck_profit_evaluations_sale_price",
+          "value": "sale_price > 0"
+        },
+        "ck_profit_evaluations_merchant_discount": {
+          "name": "ck_profit_evaluations_merchant_discount",
+          "value": "merchant_discount >= 0"
+        },
+        "ck_profit_evaluations_currency": {
+          "name": "ck_profit_evaluations_currency",
+          "value": "currency ~ '^[A-Z]{3}$'"
+        },
+        "ck_profit_evaluations_fx_to_cny": {
+          "name": "ck_profit_evaluations_fx_to_cny",
+          "value": "fx_to_cny > 0"
+        },
+        "ck_profit_evaluations_gross_weight_kg": {
+          "name": "ck_profit_evaluations_gross_weight_kg",
+          "value": "gross_weight_kg IS NULL OR gross_weight_kg > 0"
+        },
+        "ck_profit_evaluations_volumetric_divisor": {
+          "name": "ck_profit_evaluations_volumetric_divisor",
+          "value": "volumetric_divisor > 0"
+        },
+        "ck_profit_evaluations_weight_rounding": {
+          "name": "ck_profit_evaluations_weight_rounding",
+          "value": "weight_rounding IN ('none','ceil_100g','ceil_500g')"
+        },
+        "ck_profit_evaluations_volumetric_weight_kg": {
+          "name": "ck_profit_evaluations_volumetric_weight_kg",
+          "value": "volumetric_weight_kg IS NULL OR volumetric_weight_kg > 0"
+        },
+        "ck_profit_evaluations_chargeable_weight_kg": {
+          "name": "ck_profit_evaluations_chargeable_weight_kg",
+          "value": "chargeable_weight_kg IS NULL OR chargeable_weight_kg > 0"
+        },
+        "ck_profit_evaluations_landed_cost_cny": {
+          "name": "ck_profit_evaluations_landed_cost_cny",
+          "value": "landed_cost_cny IS NULL OR landed_cost_cny >= 0"
+        },
+        "ck_profit_evaluations_gate_result": {
+          "name": "ck_profit_evaluations_gate_result",
+          "value": "gate_result IN ('pass','warn','block')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.publish_jobs": {
+      "name": "publish_jobs",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigserial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "shop_account_id": {
+          "name": "shop_account_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "listing_id": {
+          "name": "listing_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "adapter": {
+          "name": "adapter",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "job_type": {
+          "name": "job_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "idempotency_key": {
+          "name": "idempotency_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "request_payload": {
+          "name": "request_payload",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
+        },
+        "response_payload": {
+          "name": "response_payload",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'queued'"
+        },
+        "attempt": {
+          "name": "attempt",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "max_attempts": {
+          "name": "max_attempts",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 3
+        },
+        "next_retry_at": {
+          "name": "next_retry_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "locked_by": {
+          "name": "locked_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "locked_at": {
+          "name": "locked_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lease_expires_at": {
+          "name": "lease_expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "remote_check_required": {
+          "name": "remote_check_required",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "remote_check_after": {
+          "name": "remote_check_after",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "error_class": {
+          "name": "error_class",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_error": {
+          "name": "last_error",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "finished_at": {
+          "name": "finished_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "idx_publish_jobs_queue": {
+          "name": "idx_publish_jobs_queue",
+          "columns": [
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "next_retry_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "status IN ('queued','failed','needs_reconcile')",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_publish_jobs_lease": {
+          "name": "idx_publish_jobs_lease",
+          "columns": [
+            {
+              "expression": "lease_expires_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "status IN ('leased','running')",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_publish_jobs_remote_check": {
+          "name": "idx_publish_jobs_remote_check",
+          "columns": [
+            {
+              "expression": "remote_check_after",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "remote_check_required",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "publish_jobs_shop_account_id_shop_accounts_id_fk": {
+          "name": "publish_jobs_shop_account_id_shop_accounts_id_fk",
+          "tableFrom": "publish_jobs",
+          "tableTo": "shop_accounts",
+          "columnsFrom": [
+            "shop_account_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "publish_jobs_listing_id_platform_listings_id_fk": {
+          "name": "publish_jobs_listing_id_platform_listings_id_fk",
+          "tableFrom": "publish_jobs",
+          "tableTo": "platform_listings",
+          "columnsFrom": [
+            "listing_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "publish_jobs_idempotency_key_unique": {
+          "name": "publish_jobs_idempotency_key_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "idempotency_key"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ck_publish_jobs_job_type": {
+          "name": "ck_publish_jobs_job_type",
+          "value": "job_type IN ('publish','sync_price_stock','update','pause')"
+        },
+        "ck_publish_jobs_status": {
+          "name": "ck_publish_jobs_status",
+          "value": "status IN ('queued','leased','running','succeeded','failed','dead','blocked_budget','needs_reconcile','cancelled')"
+        },
+        "ck_publish_jobs_attempt": {
+          "name": "ck_publish_jobs_attempt",
+          "value": "attempt >= 0"
+        },
+        "ck_publish_jobs_max_attempts": {
+          "name": "ck_publish_jobs_max_attempts",
+          "value": "max_attempts >= 1"
+        },
+        "ck_publish_jobs_error_class": {
+          "name": "ck_publish_jobs_error_class",
+          "value": "error_class IS NULL OR error_class IN ('auth','rate_limit','validation','business_conflict','platform_5xx','network','unknown')"
+        },
+        "ck_job_lease": {
+          "name": "ck_job_lease",
+          "value": "lease_expires_at IS NULL OR locked_at IS NOT NULL"
+        },
+        "ck_job_attempt": {
+          "name": "ck_job_attempt",
+          "value": "attempt <= max_attempts"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.shop_accounts": {
+      "name": "shop_accounts",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigserial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tenant_key": {
+          "name": "tenant_key",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'default'"
+        },
+        "platform": {
+          "name": "platform",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "auth_account_ref": {
+          "name": "auth_account_ref",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "site_code": {
+          "name": "site_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'NA'"
+        },
+        "shop_ref": {
+          "name": "shop_ref",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "shop_name": {
+          "name": "shop_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "currency": {
+          "name": "currency",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'CNY'"
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'pending'"
+        },
+        "credentials_enc": {
+          "name": "credentials_enc",
+          "type": "bytea",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "token_expires_at": {
+          "name": "token_expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "idx_shop_active": {
+          "name": "idx_shop_active",
+          "columns": [
+            {
+              "expression": "platform",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "site_code",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "status = 'active'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "uq_shop_identity": {
+          "name": "uq_shop_identity",
+          "nullsNotDistinct": false,
+          "columns": [
+            "platform",
+            "shop_ref",
+            "site_code"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ck_shop_accounts_platform": {
+          "name": "ck_shop_accounts_platform",
+          "value": "platform IN ('manual_export','tiktok_shop','mercadolibre')"
+        },
+        "ck_shop_accounts_currency": {
+          "name": "ck_shop_accounts_currency",
+          "value": "currency ~ '^[A-Z]{3}$'"
+        },
+        "ck_shop_accounts_status": {
+          "name": "ck_shop_accounts_status",
+          "value": "status IN ('pending','active','paused','revoked')"
+        },
+        "ck_shop_site": {
+          "name": "ck_shop_site",
+          "value": "platform <> 'tiktok_shop' OR site_code IN ('TH','VN','MY','PH','SG')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.supplier_quotes": {
+      "name": "supplier_quotes",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "bigserial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "product_id": {
+          "name": "product_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sku_id": {
+          "name": "sku_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "spec_signature": {
+          "name": "spec_signature",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "''"
+        },
+        "provider": {
+          "name": "provider",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "offer_id": {
+          "name": "offer_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "detail_url": {
+          "name": "detail_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "supplier_name": {
+          "name": "supplier_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "rank_in_product": {
+          "name": "rank_in_product",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "is_primary": {
+          "name": "is_primary",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "dropship_ok": {
+          "name": "dropship_ok",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "similarity_score": {
+          "name": "similarity_score",
+          "type": "numeric(6, 4)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "unit_price_cny": {
+          "name": "unit_price_cny",
+          "type": "numeric(12, 2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "price_ranges": {
+          "name": "price_ranges",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'[]'::jsonb"
+        },
+        "moq": {
+          "name": "moq",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "sold_count": {
+          "name": "sold_count",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ship_from": {
+          "name": "ship_from",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "declared_weight_kg": {
+          "name": "declared_weight_kg",
+          "type": "numeric(10, 3)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "packed_weight_kg": {
+          "name": "packed_weight_kg",
+          "type": "numeric(10, 3)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "weight_source": {
+          "name": "weight_source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'declared_x_buffer'"
+        },
+        "package_length_cm": {
+          "name": "package_length_cm",
+          "type": "numeric(8, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "package_width_cm": {
+          "name": "package_width_cm",
+          "type": "numeric(8, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "package_height_cm": {
+          "name": "package_height_cm",
+          "type": "numeric(8, 2)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "raw_payload": {
+          "name": "raw_payload",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fetched_at": {
+          "name": "fetched_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "archived_at": {
+          "name": "archived_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "uq_supplier_primary": {
+          "name": "uq_supplier_primary",
+          "columns": [
+            {
+              "expression": "product_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "is_primary AND archived_at IS NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "supplier_quotes_product_id_products_id_fk": {
+          "name": "supplier_quotes_product_id_products_id_fk",
+          "tableFrom": "supplier_quotes",
+          "tableTo": "products",
+          "columnsFrom": [
+            "product_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "supplier_quotes_sku_id_product_skus_id_fk": {
+          "name": "supplier_quotes_sku_id_product_skus_id_fk",
+          "tableFrom": "supplier_quotes",
+          "tableTo": "product_skus",
+          "columnsFrom": [
+            "sku_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "uq_quote_offer": {
+          "name": "uq_quote_offer",
+          "nullsNotDistinct": false,
+          "columns": [
+            "product_id",
+            "offer_id",
+            "spec_signature"
+          ]
+        },
+        "uq_quote_rank": {
+          "name": "uq_quote_rank",
+          "nullsNotDistinct": false,
+          "columns": [
+            "product_id",
+            "rank_in_product"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "ck_supplier_quotes_provider": {
+          "name": "ck_supplier_quotes_provider",
+          "value": "provider IN ('1688_official_ak','tmapi','apify_image','apify_keyword','manual','csv_import')"
+        },
+        "ck_supplier_quotes_rank_in_product": {
+          "name": "ck_supplier_quotes_rank_in_product",
+          "value": "rank_in_product BETWEEN 1 AND 3"
+        },
+        "ck_supplier_quotes_similarity_score": {
+          "name": "ck_supplier_quotes_similarity_score",
+          "value": "similarity_score IS NULL OR (similarity_score >= 0 AND similarity_score <= 1)"
+        },
+        "ck_supplier_quotes_unit_price_cny": {
+          "name": "ck_supplier_quotes_unit_price_cny",
+          "value": "unit_price_cny > 0"
+        },
+        "ck_supplier_quotes_moq": {
+          "name": "ck_supplier_quotes_moq",
+          "value": "moq IS NULL OR moq > 0"
+        },
+        "ck_supplier_quotes_sold_count": {
+          "name": "ck_supplier_quotes_sold_count",
+          "value": "sold_count IS NULL OR sold_count >= 0"
+        },
+        "ck_supplier_quotes_declared_weight_kg": {
+          "name": "ck_supplier_quotes_declared_weight_kg",
+          "value": "declared_weight_kg IS NULL OR declared_weight_kg > 0"
+        },
+        "ck_supplier_quotes_packed_weight_kg": {
+          "name": "ck_supplier_quotes_packed_weight_kg",
+          "value": "packed_weight_kg IS NULL OR packed_weight_kg > 0"
+        },
+        "ck_supplier_quotes_weight_source": {
+          "name": "ck_supplier_quotes_weight_source",
+          "value": "weight_source IN ('declared_x_buffer','packed_measured')"
+        },
+        "ck_supplier_quotes_package_length_cm": {
+          "name": "ck_supplier_quotes_package_length_cm",
+          "value": "package_length_cm IS NULL OR package_length_cm > 0"
+        },
+        "ck_supplier_quotes_package_width_cm": {
+          "name": "ck_supplier_quotes_package_width_cm",
+          "value": "package_width_cm IS NULL OR package_width_cm > 0"
+        },
+        "ck_supplier_quotes_package_height_cm": {
+          "name": "ck_supplier_quotes_package_height_cm",
+          "value": "package_height_cm IS NULL OR package_height_cm > 0"
+        },
+        "ck_quote_measured": {
+          "name": "ck_quote_measured",
+          "value": "weight_source <> 'packed_measured' OR packed_weight_kg IS NOT NULL"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

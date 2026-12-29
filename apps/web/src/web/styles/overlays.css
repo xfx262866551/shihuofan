@@ -1,0 +1,150 @@
+/* --------------------- States, Empty Art & Skeleton ---------------- */
+.empty-card { padding: 36px 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center }
+.empty-card-illustrated { padding: 40px 24px 36px }
+.empty-art {
+  width: clamp(148px, 22vw, 196px); height: auto; aspect-ratio: 3 / 2;
+  object-fit: contain; mix-blend-mode: multiply; margin-bottom: 4px;
+}
+.empty-icon {
+  width: 48px; height: 48px; border-radius: 12px; background: var(--bg-subtle);
+  border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; color: var(--ink-400);
+}
+.empty-icon .icon { width: 22px; height: 22px }
+.empty-icon.is-danger { background: var(--danger-bg); border-color: var(--danger-line); color: var(--danger) }
+.empty-card h2 { margin: 4px 0 0; font-size: 16px; font-weight: 700; color: var(--ink-900) }
+.empty-card p { margin: 0; font-size: 13px; color: var(--ink-500); max-width: 440px; line-height: 1.6 }
+.empty-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 8px }
+.empty-inline { padding: 10px 12px; border-radius: var(--radius-md); background: var(--bg-subtle); font-size: 12px; color: var(--ink-500); line-height: 1.55 }
+.error-box { width: 100%; max-width: 560px; text-align: left; padding: 9px 11px; border-radius: var(--radius-md); background: var(--danger-bg); border: 1px solid var(--danger-line); color: var(--danger); font-size: 12.5px; word-break: break-word }
+.error-inline { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; padding: 9px 12px; border-radius: var(--radius-md); background: var(--danger-bg); border: 1px solid var(--danger-line); color: var(--danger); font-size: 12.5px }
+.error-inline > div { flex: 1; min-width: 160px }
+.error-inline b { display: block; font-size: 12.5px }
+.error-inline p { margin: 1px 0 0; font-size: 12px; opacity: 0.88; word-break: break-word }
+
+.skeleton-card { padding: 15px; display: flex; flex-direction: column; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg) }
+.skeleton-row, .skeleton-block, .skeleton-cover {
+  background: linear-gradient(90deg, #e8edf3 25%, #f4f7fa 37%, #e8edf3 63%);
+  background-size: 400% 100%; animation: fadeIn var(--motion), shimmer 1.4s ease infinite; border-radius: 7px;
+}
+.skeleton-row { height: 13px; width: 100% }
+.skeleton-row.short { width: 42% }
+.skeleton-block { height: 70px; border-radius: 10px }
+.skeleton-block.tall { height: 170px }
+.skeleton-list { padding: 12px 16px; display: flex; flex-direction: column; gap: 9px }
+.skeleton-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px }
+.product-card.skeleton-card {
+  display: grid; grid-template-columns: clamp(86px, 12vw, 132px) 1fr;
+  gap: 16px; align-items: center; cursor: default;
+}
+.product-card.skeleton-card:hover { transform: none; box-shadow: var(--shadow-sm); border-color: var(--line) }
+.skeleton-cover { width: 100%; aspect-ratio: 1 }
+.product-card.skeleton-card .product-body { display: grid; gap: 12px }
+.product-card.skeleton-card .skeleton-row:last-child { width: 72% }
+.run-detail-grid .skeleton-block, .drawer-scroll .skeleton-block { height: 120px }
+
+/* ----------------------------- Connection UI ----------------------------- */
+.conn-banner {
+  display: flex; align-items: flex-start; gap: 10px 12px; flex-wrap: wrap;
+  width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box;
+  padding: 11px 14px; border-radius: var(--radius-md); overflow: visible;
+  background: var(--danger-bg); border: 1px solid var(--danger-line); color: #991b1b;
+  margin-bottom: 14px;
+}
+.conn-banner > * { min-width: 0 }
+.conn-icon { flex: 0 0 auto; display: flex; padding-top: 1px }
+.conn-body { flex: 1 1 220px; min-width: 0 }
+.conn-body b { display: block; font-size: 13px }
+.conn-body p { margin: 2px 0 0; font-size: 12px; line-height: 1.5; word-break: break-word; overflow-wrap: anywhere }
+.conn-body code { word-break: break-all; overflow-wrap: anywhere }
+.conn-actions { flex: 0 1 auto; display: flex; flex-wrap: wrap; gap: 7px; justify-content: flex-end; max-width: 100%; margin-left: auto }
+.conn-actions .btn { flex: 0 1 auto; min-width: 0; max-width: 100% }
+@media (max-width: 720px) {
+  .conn-actions { flex: 1 1 100%; margin-left: 0; justify-content: flex-start }
+  .conn-actions .btn { flex: 1 1 140px; min-height: 36px }
+}
+
+/* -------------------------------- Modals --------------------------------- */
+.modal-layer { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px }
+.modal {
+  position: relative; width: min(540px, 100%); max-height: calc(100dvh - 32px); overflow: auto;
+  background: #fff; border-radius: var(--radius-lg); border: 1px solid var(--line); box-shadow: var(--shadow-md);
+}
+.modal-sm { width: min(420px, 100%) }
+.modal-layer.is-enter .modal { animation: modalIn var(--motion) }
+.modal-head { display: flex; justify-content: space-between; align-items: center; gap: 9px; padding: 14px var(--pad); border-bottom: 1px solid var(--line); background: var(--bg-subtle) }
+.modal-head h2 { margin: 0; font-size: 15px; font-weight: 700; color: var(--ink-900); display: inline-flex; align-items: center; gap: 6px }
+.modal-head h2 .icon { color: var(--brand); width: 17px; height: 17px }
+.modal-body { padding: var(--pad); display: flex; flex-direction: column; gap: 15px }
+.modal-desc { margin: 0; font-size: 12.5px; color: var(--ink-600); line-height: 1.65 }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap }
+.quick-row { display: flex; gap: 6px; flex-wrap: wrap }
+.conn-current { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; font-size: 12px; color: var(--ink-500) }
+.conn-current b { font-weight: 700 }
+
+/* --------------------------------- Toasts -------------------------------- */
+#toast-root {
+  position: fixed; left: 50%; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  z-index: 120; display: flex; flex-direction: column-reverse; align-items: center; gap: 7px;
+  width: min(370px, calc(100vw - 24px)); pointer-events: none;
+}
+.toast {
+  pointer-events: auto; border-radius: var(--radius-md); box-shadow: var(--shadow-md);
+  padding: 5px 6px 5px 14px; font-size: 13px; display: flex; align-items: center; gap: 10px;
+  color: #fff; background: var(--rail-bg); border: 1px solid rgba(255, 255, 255, 0.12);
+  animation: toastIn var(--motion);
+}
+body.has-drawer #toast-root, body.has-modal #toast-root { top: 12px; bottom: auto; left: 50% }
+.toast.is-error { background: #7f1d1d }
+.toast.is-success .toast-icon { color: #34d399 }
+.toast-close { color: inherit }
+.toast-icon { flex: none }
+@media (min-width: 1024px) { #toast-root { bottom: 24px; left: calc(50% + (var(--sidebar-w) / 2)) } }
+
+/* ------------------------- Audit additions & Glossary -------------------- */
+.confirm-line { display: flex; align-items: flex-start; gap: 7px; padding: 8px 10px; border-radius: var(--radius-md); border: 1px solid var(--warn-line); background: var(--warn-bg); font-size: 12px; color: var(--warn); line-height: 1.55 }
+.confirm-line input { margin-top: 2px; flex: none }
+.banner-reco { margin: 5px 0 0; font-size: 12px }
+.banner-reco b { display: inline; font-weight: 700 }
+.reco-text { margin: 0; font-size: 12.5px; color: var(--ink-700); line-height: 1.65 }
+.quote-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-500) }
+.quote-link { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: var(--brand); text-decoration: none }
+.quote-link:hover { text-decoration: underline }
+.quote-link .icon { width: 13px; height: 13px }
+.quote-link.is-blocked { color: var(--danger) }
+.claim-link { color: var(--brand); word-break: break-all }
+.modal-glossary { width: min(560px, 100%) }
+.glossary-list { margin: 0; display: flex; flex-direction: column; gap: 8px }
+.glossary-row { border-top: 1px solid var(--line); padding: 12px 0; min-width: 0 }
+.glossary-row dt { font-size: 13px; font-weight: 700; color: var(--ink-900) }
+.glossary-row dd { margin: 3px 0 0; font-size: 12px; color: var(--ink-600); line-height: 1.6; overflow-wrap: anywhere }
+
+@media (max-width: 1023px) {
+  button, summary, .icon-btn, .toast-close, .btn, .btn-sm, .fee-input, .input-wrap, .stepper-btn, .onboard-bar button, .search-input, .gate-select, .quote-link, .claim-link, .fee-file-btn, .review-actions .btn, .conn-actions .btn {
+    min-height: 44px; min-width: 44px;
+  }
+  .claim-link { display: inline-flex; align-items: center }
+  .claim-source { flex-wrap: wrap; align-items: center }
+  .input-wrap { min-width: 0 }
+  .onboard-bar .onboard-next { text-align: left }
+  .provider-card .switch { gap: 4px }
+  .site, .switch, .preset-chip, .btn:not(.onboard-step-btn) { white-space: nowrap }
+  .onboard-step-btn { white-space: normal }
+  .provider-card { padding: 16px 16px 4px }
+  .provider-card .test-strip { flex-basis: 162px }
+  .provider-card .provider-test .btn { padding-inline: 10px }
+  .budget-editor .btn { flex: 1 0 126px }
+  .budget-editor .preset-row { flex: 1 1 100%; justify-content: space-between }
+  .search-box { padding-right: 6px }
+  .segmented { min-height: 48px }
+}
+
+/* ------------------------------- Keyframes ------------------------------- */
+@keyframes spin { to { transform: rotate(360deg) } }
+@keyframes pulse { 0%, 100% { opacity: 1 } 50% { opacity: 0.4 } }
+@keyframes shimmer { 0% { background-position: 100% 0 } 100% { background-position: -100% 0 } }
+@keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+@keyframes drawerIn { from { transform: translateX(28px); opacity: 0.45 } to { transform: none; opacity: 1 } }
+@keyframes sheetUp { from { transform: translateY(28px); opacity: 0.5 } to { transform: none; opacity: 1 } }
+@keyframes modalIn { from { transform: translateY(10px) scale(0.985); opacity: 0 } to { transform: none; opacity: 1 } }
+@keyframes toastIn { from { transform: translateY(8px); opacity: 0 } to { transform: none; opacity: 1 } }
+

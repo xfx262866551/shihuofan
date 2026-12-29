@@ -1,0 +1,142 @@
+/* ----------------------------- Guided selection -------------------------- */
+.flow-steps { list-style: none; padding: 14px var(--pad); display: flex; align-items: center }
+.flow-item { display: flex; align-items: center; flex: 1 }
+.flow-item:last-child { flex: none }
+.flow-item:not(:last-child)::after { content: ""; height: 1px; background: var(--line); flex: 1; margin: 0 1.4vw }
+.flow-step { display: flex; align-items: center; gap: 9px; font-weight: 600; font-size: 13.5px; color: var(--ink-500); border-radius: 999px; padding: 5px 8px }
+.flow-num { background: var(--neutral-bg); color: var(--ink-600); display: grid; place-items: center; border-radius: 50%; width: 25px; height: 25px; font-size: 12px; font-weight: 700 }
+.flow-step:hover, .flow-step.is-current { color: var(--brand) }
+.flow-step.is-current .flow-num { background: var(--brand); color: #fff; box-shadow: 0 0 0 4px var(--brand-50) }
+
+/* Onboarding checklist */
+.guide .onboard-card {
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg); border: none; border-top: 1px solid var(--line);
+  box-shadow: none; padding: var(--pad); display: flex; flex-direction: column; gap: 11px;
+}
+.onboard-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap }
+.onboard-head-main { flex: 1 1 200px; min-width: 0 }
+.onboard-kicker { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; letter-spacing: 0.03em; color: var(--brand) }
+.onboard-kicker .icon { width: 14px; height: 14px }
+.onboard-head h2 { margin: 3px 0 0; font-size: 16px; font-weight: 700; color: var(--ink-900) }
+.onboard-progress-row { display: flex; align-items: center; gap: 8px; margin-top: 7px }
+.onboard-progress { flex: 1; min-width: 0; height: 7px; border-radius: 999px; background: #e2e8f0; overflow: hidden }
+.onboard-progress span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--brand), var(--profit)); transition: width var(--motion) }
+.onboard-progress.sm { height: 5px; margin-top: 5px }
+.onboard-pct { font-size: 12px; font-weight: 700; color: var(--brand); flex: none }
+.onboard-done-line { display: flex; align-items: center; gap: 5px; margin: 7px 0 0; font-size: 12px; color: var(--ok) }
+.onboard-done-line .icon { width: 14px; height: 14px }
+.onboard-toggle { flex: none }
+.onboard-toggle .icon { width: 13px; height: 13px }
+.onboard-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px }
+.onboard-step { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; padding: 13px 0; border-top: 1px solid var(--line); min-width: 0 }
+.onboard-step-num { width: 24px; height: 24px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; background: #fff; border: 1px solid var(--line-strong); color: var(--ink-500) }
+.onboard-step-num .icon { width: 14px; height: 14px }
+.onboard-step-body { flex: 1 1 180px; min-width: 0; display: flex; flex-direction: column; gap: 3px }
+.onboard-step-top { display: flex; flex-wrap: wrap; align-items: center; gap: 5px }
+.onboard-step-top b { font-size: 13px; font-weight: 700; color: var(--ink-900) }
+.onboard-step-desc { margin: 0; font-size: 12px; color: var(--ink-600); line-height: 1.55 }
+.onboard-step-progress { display: flex; align-items: flex-start; gap: 4px; margin: 0; font-size: 12px; color: var(--ink-500); line-height: 1.5 }
+.onboard-step-progress .icon { width: 12px; height: 12px; margin-top: 2px; flex: none; color: var(--ink-400) }
+.onboard-step-progress span { min-width: 0; overflow-wrap: anywhere }
+.onboard-step-btn { flex: none; align-self: flex-end; margin-left: auto }
+@media (min-width: 640px) {
+  .onboard-step { align-items: center; flex-wrap: nowrap }
+  .onboard-step-btn { align-self: center }
+}
+.onboard-step.is-done .onboard-step-num { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-line) }
+.onboard-step.is-recommended .onboard-step-num { background: var(--brand); color: #fff; border: none }
+.onboard-step.is-optional .onboard-step-top b { color: var(--ink-600) }
+.onboard-step-top .badge-ok { display: none }
+.onboard-toggle[aria-expanded="true"] .icon { transform: rotate(180deg) }
+.onboard-bar, .onboard-next, .onboard-toggle { display: flex; align-items: center; gap: 9px; color: var(--ink-600); font-size: 13px }
+.onboard-bar { border-top: 1px solid var(--line); padding: 10px var(--pad); flex-wrap: wrap; background: var(--bg-subtle); border-radius: 0 0 var(--radius-lg) var(--radius-lg) }
+.onboard-bar .onboard-progress { max-width: 110px; height: 5px }
+.onboard-bar button { margin-left: auto; min-height: 30px }
+.onboard-next { color: var(--brand); font-weight: 600 }
+.onboard-next + .onboard-toggle { margin-left: 12px }
+.onboard-bar button:hover { color: var(--brand-700); text-decoration: underline }
+
+/* ----------------------------- Launch Console ---------------------------- */
+.run-console { padding: var(--pad); background: #fff; position: relative; border-top: 3px solid var(--brand) }
+.console-head, .run-card-head, .run-title, .run-meta, .run-live, .pipe-top, .run-row, .pipe-meta {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+}
+.console-head, .run-card-head { justify-content: space-between }
+.console-budget { font-size: 13px; color: var(--ink-600) }
+.console-budget b { color: var(--profit); font-weight: 700 }
+.console-keyword { display: flex; align-items: center; gap: 12px; margin-top: 16px }
+.console-keyword .input-wrap { flex: 1; max-width: 360px; padding-right: 5px }
+.console-keyword .icon-btn { width: 30px; height: 30px; color: var(--ink-500) }
+.console-keyword input:placeholder-shown + button { display: none }
+.console-grid { display: grid; grid-template-columns: 1.35fr 1fr 1fr 1.05fr; align-items: end; gap: 16px; margin: 18px 0 12px }
+.console-grid .segmented { width: 100%; min-height: 42px }
+.console-grid .input-wrap { color: var(--ink-500); white-space: nowrap }
+.console-grid input { font-weight: 700; font-size: 15.5px }
+.console-grid .btn { min-height: 42px }
+.run-console .field-hint .icon { width: 15px; height: 15px }
+
+.monitor-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, 31%); align-items: start; gap: 18px }
+.run-card { padding: var(--pad) var(--pad) 8px }
+.run-card-head { margin-bottom: 16px }
+.run-title { font-size: 17px; font-weight: 700 }
+.run-meta, .run-live, .run-sub { margin-top: 6px; color: var(--ink-500); font-size: 12px }
+.run-meta .icon { width: 14px; height: 14px }
+.run-result { flex-wrap: wrap; align-items: center; margin-bottom: 16px }
+.run-result .banner-body { flex-basis: 230px }
+.run-keyword-progress { margin-bottom: 14px; font-size: 13px; color: var(--ink-600) }
+.run-term { display: flex; align-items: center; gap: 6px; margin: 4px 0; color: var(--brand); font-weight: 600 }
+.run-term .icon { width: 15px; height: 15px }
+.keyword-counts { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums }
+.run-row-keyword { display: block; color: var(--brand); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.run-result .next-cta-btn { background: #fff; color: inherit; min-height: 34px; padding: 7px 12px; border: 1px solid rgba(15, 23, 42, 0.1) }
+.run-result .next-cta-btn:hover { background: rgba(255, 255, 255, 0.8) }
+.summary-chips, .kv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 12px 16px; padding: 0 0 18px }
+.summary-chip, .kv { color: var(--ink-500); font-size: 12px; padding-left: 12px; border-left: 2px solid var(--line) }
+.summary-chip b, .kv b { display: block; color: var(--ink-900); font-size: 21px; margin-top: 2px }
+.kv b { font-size: 14px }
+.pipeline { list-style: none; padding: 0 }
+.pipe-step { display: flex; align-items: start; gap: 12px; position: relative; padding: 8px 0 14px }
+.pipe-step:not(:last-child)::before { content: ""; position: absolute; top: 32px; bottom: -8px; left: 12px; width: 1px; background: var(--line-strong) }
+.pipe-node { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; color: var(--ink-500); background: var(--neutral-bg); font-size: 12px; font-weight: 700 }
+.is-done .pipe-node { background: var(--ok-bg); color: var(--ok) }
+.is-running .pipe-node { background: var(--brand-50); color: var(--brand) }
+.is-failed .pipe-node { background: var(--danger-bg); color: var(--danger) }
+.pipe-body { flex: 1 }
+.pipe-top { justify-content: space-between; font-size: 13px }
+.pipe-msg, .pipe-meta, .log-panel, .log-empty { color: var(--ink-600); font-size: 12px; margin: 4px 0 }
+.log-panel, .run-list { max-height: 380px; overflow-y: auto }
+.log-row { padding: 8px 0; border-bottom: 1px solid var(--line); display: flex; gap: 8px; flex-wrap: wrap }
+.log-msg { flex: 1 1 170px }
+.log-level-error { color: var(--danger) }
+.log-level-warn { color: var(--warn) }
+.run-list { padding: 6px }
+.run-row { width: 100%; padding: 12px 14px; text-align: left; border-radius: var(--radius-md); gap: 6px 10px; font-size: 13px; border: 1px solid transparent }
+.run-row:hover { background: var(--bg-subtle) }
+.run-row.is-selected { background: var(--brand-50); border-color: var(--brand-line) }
+.run-row-main { order: -1; flex: 1; min-width: 0 }
+.run-row-meta { display: block }
+.run-row-meta, .run-row-stats, .run-row-arrow { font-size: 12px; color: var(--ink-500) }
+.run-row-stats { display: flex; flex-wrap: wrap; width: 100%; gap: 4px 12px; order: 1 }
+.run-row-stats:empty { display: none }
+.history-card .empty-inline { margin: 12px }
+@media (max-width: 900px) {
+  .console-keyword { display: grid; gap: 5px }
+  .console-keyword .input-wrap { max-width: none }
+  .monitor-grid { grid-template-columns: 1fr }
+  .console-grid { grid-template-columns: 1fr 1fr; gap: 12px }
+}
+@media (max-width: 640px) {
+  .flow-steps { padding: 12px 6px }
+  .flow-item, .flow-item:last-child { flex: 1; justify-content: center; position: relative }
+  .flow-step { font-size: 12px; gap: 6px; flex-direction: column; padding: 0 }
+  .flow-item:not(:last-child)::after { position: absolute; width: 40%; top: 12px; left: 80%; margin: 0 }
+  .onboard-bar { gap: 6px; padding-block: 8px }
+  .onboard-bar .onboard-next { order: 1; width: 100%; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 6px }
+  .onboard-bar button.onboard-toggle { margin-left: auto }
+  .console-grid .field:first-child, .console-grid .btn { grid-column: 1 / -1 }
+  .console-grid { margin-top: 14px }
+  .console-budget { font-size: 12px }
+  .run-result .banner-body { flex-basis: 78% }
+  .run-meta { gap: 4px 10px }
+}
+

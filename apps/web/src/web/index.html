@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0C1626" />
+  <meta name="description" content="{{brand}}帮你在东南亚五个站点自动选品、比较货源、估算利润，准备商品图和上架资料。" />
+  <title>自动选品 · {{brand}}</title>
+  <link rel="icon" href="data:image/svg+xml,{{favicon}}" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app">
+    <div class="boot-screen" role="status">
+      <img class="boot-horizon" src="./assets/sail-horizon.webp" alt="" fetchpriority="low" decoding="async" />
+      <div class="boot-mark" aria-hidden="true">{{mark}}</div>
+      <strong class="boot-text">{{brand}}</strong>
+      <span class="boot-hint">正在打开东南亚选品工作台…</span>
+    </div>
+  </div>
+  <div id="toast-root" aria-live="polite"></div>
+  <noscript><div class="noscript">无法打开{{brand}}，请换个浏览器再试，或联系管理员。</div></noscript>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

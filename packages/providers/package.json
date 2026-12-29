@@ -1,0 +1,8 @@
+{
+  "name": "@selection/providers",
+  "private": true,
+  "type": "module",
+  "exports": "./dist/index.js",
+  "scripts": { "build": "tsc -p tsconfig.json" },
+  "dependencies": { "@selection/core": "workspace:*", "sharp": "0.35.6" }
+}
